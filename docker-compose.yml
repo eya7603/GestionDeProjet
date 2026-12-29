@@ -1,0 +1,61 @@
+# =============================================================
+#  Déploiement de l'application GestionDeProjet
+#  MySQL + Backend Spring Boot + Frontend Angular/Nginx
+#
+#  Lancement :  docker compose up -d
+#  Variables (fichier .env ou exportées par Jenkins) :
+#     DOCKERHUB_USER  : votre identifiant Docker Hub
+#     TAG             : version de l'image (numéro de build Jenkins)
+# =============================================================
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: gp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: gestion_projets
+    ports:
+      - "3307:3306"            # 3307 sur la VM pour éviter un conflit avec un MySQL local
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-root}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [devops-net]
+
+  backend:
+    image: ${DOCKERHUB_USER:-devops4ssa13}/gestion-projets-backend:${TAG:-latest}
+    build: ./backend
+    container_name: gp-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/gestion_projets?createDatabaseIfNotExist=true
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+    ports:
+      - "8089:8080"            # 8080 est déjà pris par Jenkins sur la VM
+    networks: [devops-net]
+
+  frontend:
+    image: ${DOCKERHUB_USER:-devops4ssa13}/gestion-projets-frontend:${TAG:-latest}
+    build: ./frontend
+    container_name: gp-frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "4200:80"
+    networks: [devops-net]
+
+volumes:
+  mysql-data:
+
+networks:
+  devops-net:
+    name: devops-net           # nom fixe : réutilisé par la stack de supervision

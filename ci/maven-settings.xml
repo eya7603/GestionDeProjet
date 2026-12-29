@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  settings.xml utilisé par Jenkins pour "mvn deploy" vers Nexus.
+  Les identifiants ne sont PAS écrits ici : ils viennent des
+  credentials Jenkins "nexus-credentials" (variables NEXUS_USER / NEXUS_PASS).
+  Les <id> doivent correspondre à ceux de <distributionManagement> du pom.xml.
+-->
+<settings>
+  <servers>
+    <server>
+      <id>nexus-releases</id>
+      <username>${env.NEXUS_USER}</username>
+      <password>${env.NEXUS_PASS}</password>
+    </server>
+    <server>
+      <id>nexus-snapshots</id>
+      <username>${env.NEXUS_USER}</username>
+      <password>${env.NEXUS_PASS}</password>
+    </server>
+  </servers>
+</settings>

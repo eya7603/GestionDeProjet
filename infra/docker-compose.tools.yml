@@ -1,0 +1,36 @@
+# =============================================================
+#  Outils de la chaîne CI/CD lancés en conteneurs sur la VM
+#  SonarQube (qualité du code) + Nexus (dépôt d'artefacts)
+#  Jenkins est installé directement sur la VM (voir install-vm.sh)
+#
+#  Lancement :  docker compose -f infra/docker-compose.tools.yml up -d
+# =============================================================
+services:
+
+  sonarqube:
+    image: sonarqube:community
+    container_name: sonarqube
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+      - sonar-logs:/opt/sonarqube/logs
+
+  nexus:
+    image: sonatype/nexus3:latest
+    container_name: nexus
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    volumes:
+      - nexus-data:/nexus-data
+
+volumes:
+  sonar-data:
+  sonar-extensions:
+  sonar-logs:
+  nexus-data:
